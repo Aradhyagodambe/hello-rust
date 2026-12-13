@@ -41,7 +41,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "hello_rust"
+name = "guess"
 version = "0.1.0"
 dependencies = [
  "rand",
