@@ -1,5 +1,5 @@
 [workspace]
 resolver = "2"
-members = ["data_types", "functions",
+members = ["control_flow","data_types", "functions",
     "guess", "variables",
 ]
