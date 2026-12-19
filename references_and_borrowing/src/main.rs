@@ -25,7 +25,7 @@ fn main() {
     //   println!("{r1}, {r2}"); // error[E0499]: cannot borrow `s` as mutable more than once at a time
     {
         let r1 = &mut s;
-        r1.push_str("!");
+        r1.push('!');
         println!("Scoped mutable borrow r1: {r1}");
     } // `r1` goes out of scope here.
     let r2 = &mut s;
@@ -43,7 +43,7 @@ fn main() {
     // Last use of `r1` and `r2` is above, so their borrow scopes end here.
 
     let r3 = &mut s; // no problem
-    r3.push_str("?");
+    r3.push('?');
     println!("{r3}");
 
     // 5. Dangling references prevented (reusing `no_dangle`)
@@ -56,7 +56,7 @@ fn main() {
     println!("Returned owned String from no_dangle(): {safe_string}");
 }
 
-fn calculate_length(s: &String) -> usize {
+fn calculate_length(s: &str) -> usize {
     // `s` is a reference to a `String` and does not own it, so it is not dropped here.
     s.len()
 }
@@ -66,8 +66,7 @@ fn change(some_string: &mut String) {
 }
 
 fn no_dangle() -> String {
-    let s = String::from("hello");
-    s // Ownership moves out; nothing is deallocated.
+    String::from("hello")
 }
 
 fn print_rules() {
