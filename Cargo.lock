@@ -37,6 +37,10 @@ name = "data_types"
 version = "0.1.0"
 
 [[package]]
+name = "enums_and_pattern"
+version = "0.1.0"
+
+[[package]]
 name = "functions"
 version = "0.1.0"
 
