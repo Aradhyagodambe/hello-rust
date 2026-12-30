@@ -14,17 +14,82 @@ fn route(ip_kind: IpAddrKind) {
 }
 
 // Standard-library style pattern: embedding distinct structs inside enum variants.
+#[allow(dead_code)]
 struct Ipv4Addr {
     octets: [u8; 4],
 }
 
+#[allow(dead_code)]
 struct Ipv6Addr {
     address: String,
 }
 
+#[allow(dead_code)]
 enum StdStyleIpAddr {
     V4(Ipv4Addr),
     V6(Ipv6Addr),
+}
+
+// `#[derive(Debug)]` lets `{state:?}` format `UsState` inside `value_in_cents`.
+#[derive(Debug)]
+#[allow(dead_code)]
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+// Listing 6-3 & 6-4: Fixed typo `Nikel` -> `Nickel`; `Quarter` binds a `UsState` value.
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+// `match` compares `coin` against arms in order; unlike `if`, the scrutinee can be any type.
+// Short arms return an expression directly; multi-line arms use `{ ... }` with the final
+// expression as the return value and an optional trailing comma.
+fn value_in_cents(coin: Coin) -> u8 {
+    match coin {
+        Coin::Penny => {
+            println!("Lucky penny!");
+            1
+        }
+        Coin::Nickel => 5,
+        Coin::Dime => 10,
+        // Pattern binding: `state` captures the inner `UsState` value for use in this arm.
+        Coin::Quarter(state) => {
+            println!("State quarter from {state:?}");
+            25
+        }
+    }
+}
+
+// Listing 6-5: `match` on `Option<T>` is exhaustive (E0004 if `None` is omitted),
+// forcing explicit handling of absent values instead of `null`.
+fn plus_one(x: Option<i32>) -> Option<i32> {
+    match x {
+        None => None,
+        Some(i) => Some(i + 1),
+    }
+}
+
+// Catch-all helpers for the dice-roll `match` examples.
+fn add_fancy_hat() -> &'static str {
+    "fancy hat"
+}
+
+fn remove_fancy_hat() -> &'static str {
+    "no hat"
+}
+
+fn move_player(num_spaces: u8) -> u8 {
+    num_spaces
+}
+
+fn reroll() -> &'static str {
+    "reroll"
 }
 
 fn main() {
@@ -63,10 +128,11 @@ fn main() {
     struct WriteMessage(String); // tuple struct
     struct ChangeColorMessage(i32, i32, i32); // tuple struct
 
-    let _quit = QuitMessage;
+    let quit = QuitMessage;
     let moved = MoveMessage { x: 1, y: 2 };
     let write = WriteMessage(String::from("msg"));
     let color = ChangeColorMessage(0, 0, 0);
+    let _ = quit;
     println!(
         "Structs: move=({}, {}), write={}, color=({}, {}, {})",
         moved.x, moved.y, write.0, color.0, color.1, color.2
@@ -153,4 +219,48 @@ fn main() {
 
     // Alternative shorthand when defaulting absent values: `x + y.unwrap_or(0)`.
     println!("sum = {sum}");
+
+    // Match control flow on `Coin` (fixed `Quarter` spacing and `Nickel` spelling).
+    let cents = [
+        value_in_cents(Coin::Quarter(UsState::Alaska)),
+        value_in_cents(Coin::Quarter(UsState::Alabama)),
+        value_in_cents(Coin::Penny),
+        value_in_cents(Coin::Nickel),
+        value_in_cents(Coin::Dime),
+    ];
+    println!("cents = {cents:?}");
+
+    let five = Some(5);
+    let six = plus_one(five);
+    let none = plus_one(None);
+    println!("six = {six:?}, none = {none:?}");
+
+    // Catch-all pattern (`other`): binds any unmatched value so it can be passed to `move_player`.
+    // Must stay last because `match` arms evaluate top-to-bottom.
+    let dice_roll = 9_u8;
+    let other_outcome = match dice_roll {
+        3 => String::from(add_fancy_hat()),
+        7 => String::from(remove_fancy_hat()),
+        other => format!("move {}", move_player(other)),
+    };
+
+    // Wildcard placeholder (`_`): satisfies exhaustiveness without binding or warning on unused values.
+    let wildcard_outcome = match dice_roll {
+        3 => add_fancy_hat(),
+        7 => remove_fancy_hat(),
+        _ => reroll(),
+    };
+
+    // Unit arm (`_ => ()`): explicitly does nothing for all remaining cases.
+    let unit_outcome: () = match dice_roll {
+        3 => {
+            let _ = add_fancy_hat();
+        }
+        7 => {
+            let _ = remove_fancy_hat();
+        }
+        _ => (),
+    };
+
+    println!("dice: other={other_outcome}, wildcard={wildcard_outcome}, unit={unit_outcome:?}");
 }
